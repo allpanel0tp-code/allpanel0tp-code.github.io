@@ -38,9 +38,11 @@ button{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gra
   <p>নতুন আপডেট সবার আগে নোটিফিকেশনে পান।</p>
   <button id="btn">নোটিফিকেশন চালু করুন</button>
   <div id="st"></div>
+  <div id="ver" style="margin-top:22px;font-size:11px;color:#4a5273"></div>
 </div>
 <script>
   var st = document.getElementById("st");
+  document.getElementById("ver").textContent = "v3 · পাথ: " + BASE;
   function say(t, c) { st.textContent = t; st.className = c || ""; }
 
   document.getElementById("btn").onclick = function () {
