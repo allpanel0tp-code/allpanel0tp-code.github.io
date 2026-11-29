@@ -130,6 +130,7 @@ dialog input,dialog textarea{width:100%;margin:6px 0 12px;padding:11px;border:1p
 <script>
 const KEY = "AIzaSyAWlFQaU4bddS-oe7GQMNJ2OIkyzG4EJa8", PROJ = "test09-85e48";
 const WORKER_URL = "https://channel-push.allpanel0tp.workers.dev/";
+const DEBUG = true;   // সমস্যা ঠিক হলে false করে দিন
 const OS_APP_ID = "6c6d1ee6-7eb3-4913-8110-1cba3f27d459";
 const ROOT = 'projects/' + PROJ + '/databases/(default)/documents';
 const DB = 'https://firestore.googleapis.com/v1/' + ROOT;
@@ -293,7 +294,7 @@ function showNtfy(c, quiet) {
 $('#nclose').onclick = () => $('#ndlg').close();
 
 /* ---------- অ্যাপ বন্ধ থাকলেও পুশ (OneSignal) ---------- */
-let OS = null, osLoading = false, osSynced = null;
+let OS = null, osLoading = false, osSynced = null, osErr = '';
 async function setupPush() {
   if (OS || osLoading) return;
   osLoading = true;
@@ -306,8 +307,14 @@ async function setupPush() {
       await O.init({ appId: OS_APP_ID });
       OS = O;
       if (canNotif && Notification.permission === 'granted') O.User.PushSubscription.optIn();
-    } catch (e) { console.log('OneSignal', e); }
+    } catch (e) { osErr = (e && e.message) ? e.message : String(e); console.log('OneSignal', e); }
   });
+}
+function osStatus() {
+  if (osErr) return 'OneSignal এরর: ' + osErr;
+  if (!OS) return 'OneSignal চালু হয়নি (লোড হচ্ছে বা ব্লক হয়ে আছে)';
+  const ps = OS.User.PushSubscription;
+  return 'OneSignal চালু · সাবস্ক্রাইব: ' + (ps.optedIn ? 'হ্যাঁ' : 'না') + ' · আইডি: ' + (ps.id ? ps.id.slice(0, 8) + '…' : 'নেই') + ' · ট্যাগ: ' + (osSynced === null ? 'এখনো সেট হয়নি' : (osSynced || 'কোনো চ্যানেল নেই'));
 }
 // জয়েন করা চ্যানেলগুলো OneSignal-এ ট্যাগ হিসেবে রাখে, যাতে শুধু সদস্যরা নোটিফিকেশন পায়
 function syncTags() {
@@ -326,7 +333,8 @@ async function pushServer(c, msg) {
     if (!token || Date.now() > exp) await refresh();
     const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token, channelId: c.id, title: c.name, body: msg, url: location.href.split('#')[0].split('?')[0] }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || j.errors || j.error) alert('নোটিফিকেশন যায়নি (' + r.status + '): ' + JSON.stringify(j.errors || j.error || j).slice(0, 250));
+    if (DEBUG) alert('Worker জবাব (' + r.status + '): ' + JSON.stringify(j).slice(0, 300));
+    else if (!r.ok || j.errors || j.error) alert('নোটিফিকেশন যায়নি (' + r.status + '): ' + JSON.stringify(j.errors || j.error || j).slice(0, 250));
   } catch (e) { alert('Worker-এ পৌঁছানো যায়নি: ' + e.message); }
 }
 
@@ -537,9 +545,10 @@ async function init() {
 }
 $('#gear').onclick = () => {
   $('#abody').innerHTML = isAdmin
-    ? '<h3>অ্যাডমিন</h3><p class="mute">আপনি অ্যাডমিন হিসেবে লগইন আছেন।</p><div class="row"><button class="btn out" id="aclose">বন্ধ</button><button class="btn red" id="alogout">লগআউট</button></div>'
-    : '<h3>অ্যাডমিন লগইন</h3><input id="aem" type="email" placeholder="ইমেইল" autocomplete="username"><input id="apw" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password"><p id="aerr" style="color:#d64545;margin:0 0 8px"></p><div class="row"><button class="btn out" id="aclose">বাতিল</button><button class="btn" id="alogin">লগইন</button></div>';
+    ? '<h3>অ্যাডমিন</h3><p class="mute">আপনি অ্যাডমিন হিসেবে লগইন আছেন।</p><p class="mute" id="osst" style="font-size:.8rem;word-break:break-all"></p><div class="row"><button class="btn out" id="aclose">বন্ধ</button><button class="btn red" id="alogout">লগআউট</button></div>'
+    : '<h3>অ্যাডমিন লগইন</h3><input id="aem" type="email" placeholder="ইমেইল" autocomplete="username"><input id="apw" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password"><p id="aerr" style="color:#d64545;margin:0 0 8px"></p><p class="mute" id="osst" style="font-size:.8rem;word-break:break-all"></p><div class="row"><button class="btn out" id="aclose">বাতিল</button><button class="btn" id="alogin">লগইন</button></div>';
   $('#aclose').onclick = () => $('#adlg').close();
+  $('#osst').textContent = osStatus();
   if ($('#alogout')) $('#alogout').onclick = () => { ls.set('auth', null); location.reload(); };
   if ($('#alogin')) $('#alogin').onclick = async () => {
     try {
