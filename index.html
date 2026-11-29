@@ -1,63 +1,555 @@
 <!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P Notify</title>
-
-<!-- OneSignal -->
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-  // সাইট যে ফোল্ডারে আছে (যেমন /test3/) সেটা নিজে থেকেই ধরে নেয়
-  var BASE = location.pathname.replace(/[^\/]*$/, "");   // "/test3/" বা "/"
-  window.osReady = false; window.osError = "";
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function (OneSignal) {
-    try {
-      await OneSignal.init({
-        appId: "6c6d1ee6-7eb3-4913-8110-1cba3f27d459",
-        serviceWorkerPath: BASE.slice(1) + "OneSignalSDKWorker.js",
-        serviceWorkerParam: { scope: BASE },
-      });
-      window.osReady = true;
-    } catch (e) { window.osError = (e && e.message) ? e.message : String(e); }
-  });
-</script>
-
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>চ্যানেল</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#0d1230,#05070f);color:#e8ecff;font-family:system-ui,"Noto Sans Bengali",sans-serif}
-.w{width:min(92vw,400px);text-align:center;padding:24px 0}
-.bell{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;background:#0b0f1f;border:1px solid #1e2548;display:grid;place-items:center;font-size:36px}
-h1{font-size:24px;margin:0 0 8px}p{color:#8b94b8;font-size:14px;margin:0 0 18px;line-height:1.6}
-button{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(90deg,#5b7cff,#8aa0ff);color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
-#st{margin-top:14px;font-size:13px;color:#8b94b8;min-height:20px;line-height:1.6}
-.ok{color:#4ade80!important}.er{color:#f87171!important}
-</style></head><body>
-<div class="w">
-  <div class="bell">🔔</div>
-  <h1>P Notify</h1>
-  <p>নতুন আপডেট সবার আগে নোটিফিকেশনে পান।</p>
-  <button id="btn">নোটিফিকেশন চালু করুন</button>
-  <div id="st"></div>
-  <div id="ver" style="margin-top:22px;font-size:11px;color:#4a5273"></div>
+:root{--bg:#e9efee;--card:#fff;--ink:#14292a;--mute:#6a8081;--head:#0f3d3e;--head2:#17605f;--acc:#f2a900;--line:#d9e3e2;--chip:#eef4f3;--me:#fff1cc;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1617;--card:#15282a;--ink:#e6efee;--mute:#8fa6a6;--head:#0a2a2b;--head2:#0f4040;--line:#27403f;--chip:#1d3436;--me:#4a3b10;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(135deg,var(--head),var(--head2));color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 8px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 12px rgba(0,0,0,.25);z-index:5}
+header button{background:none;border:0;color:#fff;font:inherit;font-size:1.35rem;padding:6px 10px;border-radius:50%}
+#hmid{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+#htitle{font-weight:700;font-size:1.1rem;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hsub{font-size:.78rem;opacity:.8;line-height:1.1}
+.av{border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#0f3d3e,#1d7a78);color:var(--acc);display:grid;place-items:center;font-weight:700;flex:none;border:2px solid rgba(242,169,0,.55)}
+main{flex:1;overflow-y:auto;padding:12px 12px 20px;background:radial-gradient(circle at 15% 10%,rgba(242,169,0,.07),transparent 40%),radial-gradient(circle at 90% 80%,rgba(23,96,95,.1),transparent 45%),var(--bg)}
+.tabs{display:flex;gap:8px;margin-bottom:12px;background:var(--card);padding:4px;border-radius:24px;border:1px solid var(--line)}
+.tabs button{flex:1;padding:8px;border-radius:20px;border:0;background:none;color:var(--mute);font:inherit;font-weight:600}
+.tabs button.on{background:var(--acc);color:#222}
+.ch{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:12px;margin-bottom:10px;border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.ch .t{flex:1;min-width:0}
+.ch b{display:block;font-size:1.02rem}
+.ch small{color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{border:0;border-radius:20px;padding:8px 16px;font:inherit;font-weight:600;background:var(--acc);color:#222}
+.btn.out{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.red{background:#d64545;color:#fff}
+.btn.big{width:100%;padding:12px;font-size:1rem}
+.post{position:relative;background:var(--card);border-radius:6px 20px 20px 20px;padding:6px;margin:0 0 12px;max-width:94%;border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.06);animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.post img{width:100%;border-radius:14px;display:block;margin-bottom:4px}
+.post p{margin:6px 8px;white-space:pre-wrap;word-break:break-word;line-height:1.5}
+.post a{color:#1a73e8;word-break:break-all}
+@media(prefers-color-scheme:dark){.post a{color:#7fb2ff}}
+.more{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:50%;width:30px;height:30px;font-size:1.1rem}
+.meta{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin:4px 6px 2px}
+.meta span{font-size:.72rem;color:var(--mute);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:14px;padding:2px 9px;font:inherit;font-size:.85rem}
+.chip.me{background:var(--me);border-color:var(--acc)}
+.chip.add{color:var(--mute)}
+.picker{display:none;gap:4px;margin:6px;padding:4px 6px;background:var(--chip);border-radius:20px;width:max-content}
+.picker.on{display:flex}
+.picker button{background:none;border:0;font-size:1.5rem;padding:2px 5px}
+.fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);height:54px;padding:0 20px;border-radius:27px;border:0;background:var(--acc);color:#222;font:inherit;font-weight:700;font-size:1rem;box-shadow:0 6px 18px rgba(0,0,0,.3);display:none}
+#joinbar{display:none;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--card);border-top:1px solid var(--line)}
+.comp{background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 8px);display:none;gap:8px;align-items:flex-end}
+.comp textarea{flex:1;border:1px solid var(--line);border-radius:18px;padding:9px 14px;font:inherit;background:var(--bg);color:var(--ink);resize:none;max-height:120px}
+.comp label{font-size:1.5rem;padding:4px 6px}
+#prev{display:none;padding:6px 10px;background:var(--card);position:relative}
+#prev img{height:70px;border-radius:8px}
+dialog{border:0;border-radius:22px;padding:20px;width:min(92vw,400px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
+dialog h3{margin:0 0 10px}
+dialog input,dialog textarea{width:100%;margin:6px 0 12px;padding:11px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:8px}
+.empty{text-align:center;color:var(--mute);margin-top:40px;line-height:1.7}
+.mute{color:var(--mute)}
+.ibig{display:flex;justify-content:center;margin-bottom:10px}
+.idesc{white-space:pre-wrap;word-break:break-word;line-height:1.6}
+#gate{position:fixed;inset:0;z-index:99;background:linear-gradient(160deg,#0a2a2b,#17605f);display:flex;align-items:center;justify-content:center;padding:24px}
+.gbox{text-align:center;color:#fff;max-width:340px}
+.gico{font-size:4rem;margin-bottom:6px}
+.gbox h2{margin:6px 0}
+.gbox p{opacity:.85;line-height:1.6}
+#lbimg{width:100%;border-radius:12px}
+.lblogo{width:96px;height:96px;margin:0 auto 10px;display:block}
+</style>
+</head>
+<body>
+<header>
+  <button id="back" style="display:none">←</button>
+  <div id="hmid"><div id="hav"></div><div style="min-width:0"><div id="htitle">চ্যানেল</div><div id="hsub" style="display:none"></div></div></div>
+  <button id="gear" title="অ্যাডমিন">⚙</button>
+</header>
+<main id="main"><p class="empty">লোড হচ্ছে…</p></main>
+<div id="prev"><img id="pimg" alt=""></div>
+<div id="joinbar"><button class="btn big" id="jbtn">জয়েন করুন</button></div>
+<div class="comp" id="comp">
+  <label for="file">📷</label><input type="file" id="file" accept="image/*" hidden>
+  <textarea id="txt" rows="1" placeholder="নতুন পোস্ট লিখুন…"></textarea>
+  <button class="btn" id="send">পাঠান</button>
 </div>
-<script>
-  var st = document.getElementById("st");
-  document.getElementById("ver").textContent = "v3 · পাথ: " + BASE;
-  function say(t, c) { st.textContent = t; st.className = c || ""; }
+<button class="fab" id="fab">＋ নতুন চ্যানেল</button>
 
-  document.getElementById("btn").onclick = function () {
-    say("অপেক্ষা করুন…");
-    if (!("Notification" in window)) { say("এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই (iPhone হলে আগে Add to Home Screen করুন)", "er"); return; }
-    if (Notification.permission === "denied") { say("নোটিফিকেশন ব্লক করা আছে। ঠিকানার বারের বাম পাশের আইকন থেকে Notifications Allow করে পেজ রিফ্রেশ করুন।", "er"); return; }
-    if (window.osError) { say("OneSignal সমস্যা: " + window.osError, "er"); return; }
-    if (!window.osReady) { say("OneSignal লোড হচ্ছে… ২ সেকেন্ড পর আবার চাপুন। না হলে অ্যাড-ব্লকার বন্ধ করে রিফ্রেশ করুন।", "er"); return; }
-    OneSignalDeferred.push(async function (OneSignal) {
-      try {
-        await OneSignal.Notifications.requestPermission();
-        if (OneSignal.Notifications.permission) say("✓ নোটিফিকেশন চালু হয়েছে", "ok");
-        else say("অনুমতি দেওয়া হয়নি", "er");
-      } catch (e) { say("সমস্যা: " + (e.message || e), "er"); }
-    });
+<div id="gate" style="display:none"><div class="gbox">
+  <div class="gico">🔔</div><h2>নোটিফিকেশন চালু করুন</h2>
+  <p>চ্যানেলের নতুন পোস্টের খবর পেতে নোটিফিকেশনের অনুমতি দিতে হবে। অনুমতি ছাড়া অ্যাপে ঢোকা যাবে না।</p>
+  <button class="btn big" id="gbtn">অনুমতি দিন</button>
+  <p id="gmsg"></p>
+</div></div>
+
+<dialog id="cdlg">
+  <h3 id="cdt">নতুন চ্যানেল</h3>
+  <div style="text-align:center"><div id="lgprev"></div><label class="btn out" for="lgfile" style="display:inline-block">🖼 লোগো বাছুন</label><input type="file" id="lgfile" accept="image/*" hidden></div>
+  <input id="cname" placeholder="চ্যানেলের নাম" maxlength="40" style="margin-top:12px">
+  <textarea id="cdesc" rows="3" placeholder="বিবরণ (ডেসক্রিপশন)" maxlength="300"></textarea>
+  <div class="row"><button class="btn out" id="ccancel">বাতিল</button><button class="btn" id="csave">সংরক্ষণ</button></div>
+</dialog>
+
+<dialog id="idlg"><div id="ibody"></div><div class="col" id="ibtn" style="margin-top:14px"></div></dialog>
+
+<dialog id="act"><div class="col"><button class="btn" id="aedit">✏️ এডিট করুন</button><button class="btn red" id="adel">🗑 ডিলেট করুন</button><button class="btn out" id="acancel">বাতিল</button></div></dialog>
+
+<dialog id="pdlg">
+  <h3>পোস্ট এডিট</h3>
+  <img id="eimg" alt="" style="width:100%;border-radius:12px;display:none">
+  <div class="row" style="margin:6px 0"><label class="btn out" for="efile">📷 ছবি বদলান</label><input type="file" id="efile" accept="image/*" hidden><button class="btn out" id="erm" style="display:none">ছবি সরান</button></div>
+  <textarea id="etxt" rows="5" placeholder="লেখা"></textarea>
+  <div class="row"><button class="btn out" id="ecancel">বাতিল</button><button class="btn" id="esave">সংরক্ষণ</button></div>
+</dialog>
+
+<dialog id="ndlg">
+  <h3>📲 ফোন বন্ধ থাকলেও নোটিফিকেশন</h3>
+  <p class="idesc">স্ক্রিন বা অ্যাপ বন্ধ থাকলেও নতুন পোস্টের খবর পেতে বিনামূল্যের <b>ntfy</b> অ্যাপ লাগবে।<br>১) আগে অ্যাপটি ইনস্টল করুন (একবারই)।<br>২) তারপর নিচের দ্বিতীয় বাটন চেপে এই চ্যানেলে সাবস্ক্রাইব করুন।</p>
+  <div class="col">
+    <a class="btn" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy">১) ntfy ইনস্টল করুন</a>
+    <a class="btn" id="nsub" style="text-align:center;text-decoration:none" href="#">২) এই চ্যানেলে সাবস্ক্রাইব করুন</a>
+    <button class="btn out" id="nclose">বন্ধ</button>
+  </div>
+</dialog>
+<dialog id="adlg"><div id="abody"></div></dialog>
+<dialog id="lb"><img id="lbimg" alt=""><div class="row" style="margin-top:10px"><button class="btn" id="lbclose">বন্ধ</button></div></dialog>
+<script>
+const KEY = "AIzaSyAWlFQaU4bddS-oe7GQMNJ2OIkyzG4EJa8", PROJ = "test09-85e48";
+const WORKER_URL = "https://channel-push.allpanel0tp.workers.dev/";
+const OS_APP_ID = "6c6d1ee6-7eb3-4913-8110-1cba3f27d459";
+const ROOT = 'projects/' + PROJ + '/databases/(default)/documents';
+const DB = 'https://firestore.googleapis.com/v1/' + ROOT;
+const EMO = ['👍', '❤️', '🔥', '😂', '👏'];
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('OneSignalSDKWorker.js');
+
+const $ = s => document.querySelector(s);
+const esc = s => (s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, u => '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>');
+const fmt = d => d ? d.toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let provider = '', email = '', uid, token, exp = 0, isAdmin = false, joined = [], rx = {}, tab = 'all', cur = null, chans = [], posts = [], ready = false, postSig = null, postTimer = null;
+let imgData = null, editPost = null, editCh = null, logoData = null, editImg = null, actPost = null, started = false;
+
+/* ---------- নেটওয়ার্ক ও লগইন ---------- */
+async function http(url, opt = {}, ms = 12000) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url, { ...opt, signal: c.signal });
+    const j = await r.json().catch(() => ({}));
+    const er = Array.isArray(j) ? (j[0] || {}) : j;
+    if (!r.ok || er.error) { const e = new Error((er.error && er.error.message) || ('HTTP ' + r.status)); e.status = (er.error && er.error.code) || r.status; throw e; }
+    return j;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('সময় শেষ: সার্ভার সাড়া দিচ্ছে না');
+    throw e;
+  } finally { clearTimeout(t); }
+}
+function setAuth(id, tok, ref, secs) {
+  uid = id; token = tok; exp = Date.now() + (+secs - 60) * 1000;
+  try { const p = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); provider = (p.firebase && p.firebase.sign_in_provider) || ''; email = (p.email || '').toLowerCase(); isAdmin = provider === 'password'; } catch (e) { isAdmin = false; }
+  ls.set('auth', { uid: id, ref });
+}
+async function refresh() {
+  const a = ls.get('auth');
+  if (a && a.ref) {
+    try {
+      const j = await http('https://securetoken.googleapis.com/v1/token?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.ref) });
+      setAuth(j.user_id, j.id_token, j.refresh_token, j.expires_in); return;
+    } catch (e) {}
+  }
+  const j = await http('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) });
+  setAuth(j.localId, j.idToken, j.refreshToken, j.expiresIn);
+}
+async function api(path, opt = {}) {
+  if (!token || Date.now() > exp) await refresh();
+  const o = { ...opt, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token } };
+  try { return await http(DB + path, o); }
+  catch (e) { if (e.status === 401) { await refresh(); o.headers.Authorization = 'Bearer ' + token; return http(DB + path, o); } throw e; }
+}
+const S = v => ({ stringValue: String(v) });
+const I = v => ({ integerValue: String(v) });
+function parse(doc) {
+  const o = { id: doc.name.split('/').pop() };
+  for (const k in (doc.fields || {})) {
+    const v = doc.fields[k];
+    o[k] = 'stringValue' in v ? v.stringValue : 'integerValue' in v ? +v.integerValue : 'booleanValue' in v ? v.booleanValue : 'timestampValue' in v ? new Date(v.timestampValue) : 'arrayValue' in v ? (v.arrayValue.values || []).map(x => x.stringValue) : null;
+  }
+  return o;
+}
+async function query(parent, q) {
+  const r = await api(parent + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
+  return r.filter(x => x.document).map(x => parse(x.document));
+}
+const byTime = (col, n) => ({ from: [{ collectionId: col }], orderBy: [{ field: { fieldPath: 't' }, direction: 'DESCENDING' }], limit: n });
+const commit = (path, tf) => api(':commit', { method: 'POST', body: JSON.stringify({ writes: [{ transform: { document: ROOT + path, fieldTransforms: tf } }] }) });
+const inc = (f, n) => ({ fieldPath: f, increment: I(n) });
+
+async function loadUser() {
+  try {
+    const u = parse(await api('/users/' + uid));
+    joined = u.joined || [];
+    rx = {}; (u.rx || []).forEach(x => { const i = x.lastIndexOf(':'); rx[x.slice(0, i)] = +x.slice(i + 1); });
+  } catch (e) { if (e.status !== 404) throw e; joined = []; rx = {}; }
+}
+const saveUser = () => api('/users/' + uid + '?updateMask.fieldPaths=joined&updateMask.fieldPaths=rx', { method: 'PATCH', body: JSON.stringify({ fields: { joined: { arrayValue: { values: joined.map(S) } }, rx: { arrayValue: { values: Object.entries(rx).map(([k, v]) => S(k + ':' + v)) } } } }) });
+
+function fail(e) {
+  $('#main').innerHTML = '<p class="empty">সংযোগ হয়নি: ' + esc(e.message) + '<br><br><button class="btn" id="retry">আবার চেষ্টা করুন</button></p>';
+  $('#retry').onclick = boot;
+}
+
+/* ---------- নোটিফিকেশন গেট ---------- */
+const canNotif = 'Notification' in window;
+function checkGate() {
+  if (canNotif && Notification.permission !== 'granted') {
+    $('#gate').style.display = 'flex';
+    if (Notification.permission === 'denied') $('#gmsg').textContent = 'অনুমতি বন্ধ করা আছে। Chrome-এ ঠিকানার বারের পাশে 🔒 চিহ্নে ট্যাপ করে Notifications চালু করুন, তারপর অ্যাপে ফিরে আসুন।';
+  } else enter();
+}
+function enter() { if (started) return; started = true; $('#gate').style.display = 'none'; boot(); }
+$('#gbtn').onclick = async () => {
+  const p = await Notification.requestPermission();
+  if (p === 'granted') enter();
+  else $('#gmsg').textContent = p === 'denied' ? 'অনুমতি বন্ধ করা আছে। Chrome-এ ঠিকানার বারের পাশে 🔒 চিহ্নে ট্যাপ করে Notifications চালু করুন, তারপর অ্যাপে ফিরে আসুন।' : 'অনুমতি না দিলে ঢোকা যাবে না।';
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !started) checkGate(); });
+
+async function notify(title, body, tag) {
+  if (!canNotif || Notification.permission !== 'granted') return;
+  const reg = await navigator.serviceWorker.ready;
+  reg.showNotification(title, { body, icon: 'launchericon-192x192.png', badge: 'launchericon-96x96.png', tag: tag || 'post' });
+}
+async function checkNew() {
+  if (!ready) return;
+  const seen = ls.get('seen') || {}, nt = ls.get('ntfy') || {};
+  for (const id of joined.slice(0, 10)) {
+    try {
+      const p = (await query('/channels/' + id, byTime('posts', 1)))[0];
+      if (!(id in seen)) { seen[id] = p ? p.id : ''; continue; }
+      if (p && seen[id] !== p.id) {
+        seen[id] = p.id;
+        const viewing = cur && cur.id === id && !document.hidden;
+        if (p.by !== uid && !viewing && !nt[id]) { const c = chans.find(x => x.id === id); notify(c ? c.name : 'চ্যানেল', p.text || '📷 নতুন ছবি', id); }
+      }
+    } catch (e) {}
+  }
+  ls.set('seen', seen);
+}
+
+/* ---------- শুরু ---------- */
+async function loadChannels() {
+  try {
+    chans = await query('', byTime('channels', 100));
+    ready = true;
+    if (cur) { const c = chans.find(x => x.id === cur.id); if (c) { cur = c; head(); } }
+    else render();
+  } catch (e) { if (!ready) fail(e); }
+}
+async function boot() {
+  $('#main').innerHTML = '<p class="empty">লোড হচ্ছে…</p>';
+  try { await refresh(); await loadUser(); } catch (e) { fail(e); return; }
+  await loadChannels();
+  checkNew();
+  setupPush();
+}
+setInterval(() => { if (ready && !cur) loadChannels(); }, 15000);
+setInterval(checkNew, 15000);
+
+/* ---------- ফোন বন্ধ থাকলে নোটিফিকেশন (ntfy) ---------- */
+const NTFY = 'https://ntfy.sh';
+const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+async function ensureTopic(c) {
+  if (c.topic) return c.topic;
+  const t = 'chn-' + rnd(18);
+  await api('/channels/' + c.id + '?updateMask.fieldPaths=topic', { method: 'PATCH', body: JSON.stringify({ fields: { topic: S(t) } }) });
+  c.topic = t; return t;
+}
+async function pushNtfy(c, msg) {
+  try {
+    const t = await ensureTopic(c);
+    await fetch(NTFY + '/', { method: 'POST', mode: 'no-cors', body: JSON.stringify({ topic: t, title: c.name, message: msg, click: location.href.split('#')[0].split('?')[0] }) });
+  } catch (e) {}
+}
+function showNtfy(c, quiet) {
+  if (!c || !c.topic) { if (!quiet) alert('এই চ্যানেলের ফোন-বন্ধ নোটিফিকেশন এখনো চালু হয়নি। অ্যাডমিন একবার চ্যানেলটি খুললে চালু হবে।'); return; }
+  $('#nsub').href = 'ntfy://ntfy.sh/' + c.topic + '?display=' + encodeURIComponent(c.name);
+  $('#nsub').onclick = () => { const o = ls.get('ntfy') || {}; o[c.id] = 1; ls.set('ntfy', o); };
+  $('#ndlg').showModal();
+}
+$('#nclose').onclick = () => $('#ndlg').close();
+
+/* ---------- অ্যাপ বন্ধ থাকলেও পুশ (OneSignal) ---------- */
+let OS = null, osLoading = false, osSynced = null;
+async function setupPush() {
+  if (OS || osLoading) return;
+  osLoading = true;
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  const s = document.createElement('script');
+  s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true;
+  document.head.appendChild(s);
+  OneSignalDeferred.push(async function (O) {
+    try {
+      await O.init({ appId: OS_APP_ID });
+      OS = O;
+      if (canNotif && Notification.permission === 'granted') O.User.PushSubscription.optIn();
+    } catch (e) { console.log('OneSignal', e); }
+  });
+}
+// জয়েন করা চ্যানেলগুলো OneSignal-এ ট্যাগ হিসেবে রাখে, যাতে শুধু সদস্যরা নোটিফিকেশন পায়
+function syncTags() {
+  if (!OS) return;
+  const now = joined.slice(), sig = now.slice().sort().join(',');
+  if (sig === osSynced) return;
+  const old = osSynced === null ? (ls.get('os_tags') || []) : osSynced.split(',').filter(Boolean);
+  old.forEach(id => { if (!now.includes(id)) OS.User.removeTag('ch_' + id); });
+  now.forEach(id => OS.User.addTag('ch_' + id, '1'));
+  ls.set('os_tags', now); osSynced = sig;
+}
+setInterval(syncTags, 3000);
+// অ্যাডমিন পোস্ট করলে Worker-এর মাধ্যমে OneSignal দিয়ে সদস্যদের নোটিফিকেশন যায়
+async function pushServer(c, msg) {
+  try {
+    if (!token || Date.now() > exp) await refresh();
+    await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token, channelId: c.id, title: c.name, body: msg, url: location.href.split('#')[0].split('?')[0] }) });
+  } catch (e) {}
+}
+
+/* ---------- ছবি ---------- */
+function readImg(file, max, square, q) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement('canvas');
+      let sx = 0, sy = 0, sw = im.width, sh = im.height;
+      if (square) { const m = Math.min(sw, sh); sx = (sw - m) / 2; sy = (sh - m) / 2; sw = sh = m; c.width = c.height = max; }
+      else { const r = Math.min(1, max / Math.max(sw, sh)); c.width = sw * r; c.height = sh * r; }
+      c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/jpeg', q));
+    };
+    im.onerror = rej; im.src = URL.createObjectURL(file);
+  });
+}
+const av = (c, s) => c.logo
+  ? '<img class="av" style="width:' + s + 'px;height:' + s + 'px" src="' + c.logo + '" alt="">'
+  : '<div class="av" style="width:' + s + 'px;height:' + s + 'px;font-size:' + Math.round(s * .42) + 'px">' + esc((c.name || '#')[0]) + '</div>';
+
+/* ---------- হেডার ও তালিকা ---------- */
+function head() {
+  $('#back').style.display = cur ? 'block' : 'none';
+  $('#hav').innerHTML = cur ? av(cur, 40) : '';
+  $('#htitle').textContent = cur ? cur.name : 'চ্যানেল';
+  const sub = cur ? (cur.count || 0) + ' সদস্য' : (isAdmin ? 'অ্যাডমিন মোড' : '');
+  $('#hsub').textContent = sub; $('#hsub').style.display = sub ? 'block' : 'none';
+  $('#fab').style.display = (!cur && isAdmin) ? 'block' : 'none';
+  $('#comp').style.display = (cur && isAdmin) ? 'flex' : 'none';
+  $('#joinbar').style.display = (cur && !isAdmin && !joined.includes(cur.id)) ? 'block' : 'none';
+}
+function render() {
+  if (cur) return;
+  head();
+  const list = chans.filter(c => tab === 'all' || joined.includes(c.id));
+  $('#main').innerHTML =
+    '<div class="tabs"><button data-t="all" class="' + (tab === 'all' ? 'on' : '') + '">সব চ্যানেল</button><button data-t="my" class="' + (tab === 'my' ? 'on' : '') + '">আমার চ্যানেল</button></div>' +
+    (list.length ? list.map(c =>
+      '<div class="ch" data-id="' + c.id + '">' + av(c, 52) +
+      '<div class="t"><b>' + esc(c.name) + '</b><small>' + (c.desc ? esc(c.desc) : 'কোনো বিবরণ নেই') + '</small><small>' + (c.count || 0) + ' সদস্য</small></div>' +
+      (isAdmin ? '' : '<button class="btn ' + (joined.includes(c.id) ? 'out' : '') + '" data-j="' + c.id + '">' + (joined.includes(c.id) ? 'জয়েন করা' : 'জয়েন') + '</button>') + '</div>'
+    ).join('') : '<p class="empty">' + (tab === 'my' ? 'এখনো কোনো চ্যানেলে জয়েন করেননি।' : (isAdmin ? 'কোনো চ্যানেল নেই। নিচের বাটনে প্রথমটি বানান।' : 'এখনো কোনো চ্যানেল নেই।')) + '</p>');
+}
+
+async function toggle(id) {
+  const on = joined.includes(id);
+  joined = on ? joined.filter(x => x !== id) : [...joined, id];
+  const c = chans.find(x => x.id === id); if (c) c.count = Math.max(0, (c.count || 0) + (on ? -1 : 1));
+  cur ? head() : render();
+  try { await saveUser(); await commit('/channels/' + id, [inc('count', on ? -1 : 1)]); loadChannels(); checkNew(); if (!on && !isAdmin) showNtfy(chans.find(x => x.id === id), true); }
+  catch (e) { alert('হয়নি: ' + e.message); await loadUser(); loadChannels(); }
+}
+
+/* ---------- চ্যানেল ও পোস্ট ---------- */
+function renderPosts() {
+  const m = $('#main'), atEnd = postSig === null || m.scrollHeight - m.scrollTop - m.clientHeight < 80, top = m.scrollTop;
+  m.innerHTML = posts.length ? posts.slice().reverse().map(p => {
+    const chips = EMO.map((e, i) => (p['r' + i] || 0) > 0 ? '<button class="chip ' + (rx[p.id] === i ? 'me' : '') + '" data-r="' + p.id + ':' + i + '">' + e + ' ' + p['r' + i] + '</button>' : '').join('');
+    return '<div class="post">' + (isAdmin ? '<button class="more" data-m="' + p.id + '">⋯</button>' : '') +
+      (p.img ? '<img src="' + p.img + '" data-lb="1" alt="">' : '') + (p.text ? '<p>' + linkify(p.text) + '</p>' : '') +
+      '<div class="meta"><div class="chips">' + chips + '<button class="chip add" data-p="' + p.id + '">☺＋</button></div><span>' + (p.e ? 'সম্পাদিত · ' : '') + fmt(p.t) + '</span></div>' +
+      '<div class="picker" id="pk-' + p.id + '">' + EMO.map((e, i) => '<button data-r="' + p.id + ':' + i + '">' + e + '</button>').join('') + '</div></div>';
+  }).join('') : '<p class="empty">এখনো কোনো পোস্ট নেই।</p>';
+  m.scrollTop = atEnd ? m.scrollHeight : top;
+}
+async function pollPosts(force) {
+  if (!cur) return;
+  const id = cur.id;
+  try {
+    const ps = await query('/channels/' + id, byTime('posts', 60));
+    if (!cur || cur.id !== id) return;
+    const sig = ps.map(p => p.id + (p.e ? 'e' : '') + (p.text || '').length + [0, 1, 2, 3, 4].map(i => p['r' + i] || 0).join('')).join('|');
+    if (force || sig !== postSig) {
+      const first = postSig === null; posts = ps; renderPosts(); postSig = sig;
+      const seen = ls.get('seen') || {}; seen[id] = ps[0] ? ps[0].id : ''; ls.set('seen', seen);
+      if (first) { const m = $('#main'); m.scrollTop = m.scrollHeight; }
+    }
+  } catch (e) { if (postSig === null) $('#main').innerHTML = '<p class="empty">পোস্ট লোড হয়নি: ' + esc(e.message) + '</p>'; }
+}
+function openCh(id) {
+  cur = chans.find(c => c.id === id);
+  if (!cur) return;
+  postSig = null; posts = [];
+  if (isAdmin && !cur.topic) ensureTopic(cur).catch(() => {});
+  head();
+  $('#main').innerHTML = '<p class="empty">লোড হচ্ছে…</p>';
+  pollPosts();
+  clearInterval(postTimer);
+  postTimer = setInterval(pollPosts, 5000);
+}
+function closeCh() { clearInterval(postTimer); cur = null; imgData = null; $('#prev').style.display = 'none'; render(); }
+
+async function react(pid, i) {
+  const p = posts.find(x => x.id === pid); if (!p) return;
+  const old = rx[pid], tf = [], g = k => p['r' + k] || 0;
+  if (old === i) { delete rx[pid]; p['r' + i] = Math.max(0, g(i) - 1); tf.push(inc('r' + i, -1)); }
+  else {
+    if (old !== undefined) { p['r' + old] = Math.max(0, g(old) - 1); tf.push(inc('r' + old, -1)); }
+    rx[pid] = i; p['r' + i] = g(i) + 1; tf.push(inc('r' + i, 1));
+  }
+  renderPosts();
+  try { await commit('/channels/' + cur.id + '/posts/' + pid, tf); await saveUser(); }
+  catch (e) { alert('রিয়েক্ট হয়নি: ' + e.message); await loadUser(); pollPosts(true); }
+}
+
+/* ---------- ক্লিক হ্যান্ডলার ---------- */
+$('#main').onclick = e => {
+  const t = e.target;
+  const d = t.closest('[data-t]'); if (d && !cur) { tab = d.dataset.t; render(); return; }
+  const j = t.closest('[data-j]'); if (j) { toggle(j.dataset.j); return; }
+  const c = t.closest('.ch'); if (c) { openCh(c.dataset.id); return; }
+  const r = t.closest('[data-r]'); if (r) { const [pid, i] = r.dataset.r.split(':'); react(pid, +i); return; }
+  const a = t.closest('[data-p]'); if (a) { const pk = $('#pk-' + a.dataset.p); if (pk) pk.classList.toggle('on'); return; }
+  const m = t.closest('[data-m]'); if (m) { actPost = posts.find(x => x.id === m.dataset.m); $('#act').showModal(); return; }
+  const l = t.closest('[data-lb]'); if (l) { $('#lbimg').src = l.src; $('#lb').showModal(); }
+};
+$('#back').onclick = closeCh;
+$('#lbclose').onclick = () => $('#lb').close();
+$('#jbtn').onclick = () => cur && toggle(cur.id);
+$('#hmid').onclick = () => { if (cur) showInfo(); };
+
+function showInfo() {
+  const c = cur, on = joined.includes(c.id);
+  $('#ibody').innerHTML = '<div class="ibig">' + av(c, 96) + '</div><h3 style="text-align:center;margin:0">' + esc(c.name) + '</h3><div class="mute" style="text-align:center">' + (c.count || 0) + ' সদস্য</div><p class="idesc">' + (c.desc ? linkify(c.desc) : '<span class="mute">কোনো বিবরণ নেই</span>') + '</p>';
+  $('#ibtn').innerHTML = (isAdmin ? '<button class="btn" id="ied">✏️ চ্যানেল এডিট</button><button class="btn red" id="idel">🗑 চ্যানেল ডিলেট</button>' : '<button class="btn ' + (on ? 'out' : '') + '" id="ijoin">' + (on ? 'চ্যানেল ছাড়ুন' : 'জয়েন করুন') + '</button>' + (on ? '<button class="btn" id="intf">📲 ফোন বন্ধে নোটিফিকেশন (ntfy)</button>' : '')) + '<button class="btn out" id="iclose">বন্ধ</button>';
+  if ($('#intf')) $('#intf').onclick = () => { $('#idlg').close(); showNtfy(c); };
+  $('#iclose').onclick = () => $('#idlg').close();
+  if ($('#ijoin')) $('#ijoin').onclick = () => { $('#idlg').close(); toggle(c.id); };
+  if ($('#ied')) $('#ied').onclick = () => { $('#idlg').close(); openChDlg(c); };
+  if ($('#idel')) $('#idel').onclick = async () => {
+    if (!confirm('এই চ্যানেল ডিলেট করবেন?')) return;
+    try { await api('/channels/' + c.id, { method: 'DELETE' }); $('#idlg').close(); closeCh(); loadChannels(); } catch (e) { alert('হয়নি: ' + e.message); }
   };
+  $('#idlg').showModal();
+}
+
+/* ---------- অ্যাডমিন: চ্যানেল তৈরি/এডিট ---------- */
+function openChDlg(c) {
+  editCh = c || null; logoData = c ? (c.logo || null) : null;
+  $('#cdt').textContent = c ? 'চ্যানেল এডিট' : 'নতুন চ্যানেল';
+  $('#cname').value = c ? c.name : ''; $('#cdesc').value = c ? (c.desc || '') : '';
+  $('#lgprev').innerHTML = logoData ? '<img class="av lblogo" src="' + logoData + '" alt="">' : '<div class="av lblogo" style="font-size:2.4rem">＋</div>';
+  $('#cdlg').showModal();
+}
+$('#fab').onclick = () => openChDlg(null);
+$('#ccancel').onclick = () => $('#cdlg').close();
+$('#lgfile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  logoData = await readImg(f, 256, true, 0.8);
+  $('#lgprev').innerHTML = '<img class="av lblogo" src="' + logoData + '" alt="">';
+};
+$('#csave').onclick = async () => {
+  const name = $('#cname').value.trim(); if (!name) return;
+  const desc = $('#cdesc').value.trim();
+  try {
+    if (editCh) {
+      await api('/channels/' + editCh.id + '?updateMask.fieldPaths=name&updateMask.fieldPaths=desc&updateMask.fieldPaths=logo', { method: 'PATCH', body: JSON.stringify({ fields: { name: S(name), desc: S(desc), logo: S(logoData || '') } }) });
+    } else {
+      await api('/channels', { method: 'POST', body: JSON.stringify({ fields: { name: S(name), desc: S(desc), logo: S(logoData || ''), topic: S('chn-' + rnd(18)), count: I(0), t: { timestampValue: new Date().toISOString() } } }) });
+    }
+    $('#cdlg').close(); loadChannels();
+  } catch (e) { alert('হয়নি: ' + e.message); }
+};
+
+/* ---------- অ্যাডমিন: পোস্ট ---------- */
+$('#file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  imgData = await readImg(f, 900, false, 0.7);
+  $('#pimg').src = imgData; $('#prev').style.display = 'block';
+};
+$('#send').onclick = async () => {
+  const text = $('#txt').value.trim();
+  if (!text && !imgData) return;
+  $('#send').disabled = true;
+  try {
+    await api('/channels/' + cur.id + '/posts', { method: 'POST', body: JSON.stringify({ fields: { text: S(text), img: S(imgData || ''), by: S(uid), e: { booleanValue: false }, t: { timestampValue: new Date().toISOString() }, r0: I(0), r1: I(0), r2: I(0), r3: I(0), r4: I(0) } }) });
+    $('#txt').value = ''; imgData = null; $('#file').value = ''; $('#prev').style.display = 'none';
+    pollPosts(true);
+    const msg = text ? text.slice(0, 200) : '📷 নতুন ছবি';
+    await Promise.all([pushNtfy(cur, msg), pushServer(cur, msg)]);
+  } catch (e) { alert('পোস্ট হয়নি: ' + e.message); }
+  $('#send').disabled = false;
+};
+$('#acancel').onclick = () => $('#act').close();
+$('#adel').onclick = async () => {
+  $('#act').close();
+  if (!actPost || !confirm('এই পোস্ট ডিলেট করবেন?')) return;
+  try { await api('/channels/' + cur.id + '/posts/' + actPost.id, { method: 'DELETE' }); pollPosts(true); } catch (e) { alert('হয়নি: ' + e.message); }
+};
+function showEImg() { $('#eimg').style.display = editImg ? 'block' : 'none'; $('#erm').style.display = editImg ? 'inline-block' : 'none'; if (editImg) $('#eimg').src = editImg; }
+$('#aedit').onclick = () => { $('#act').close(); editPost = actPost; editImg = actPost.img || null; $('#etxt').value = actPost.text || ''; showEImg(); $('#pdlg').showModal(); };
+$('#efile').onchange = async e => { const f = e.target.files[0]; if (!f) return; editImg = await readImg(f, 900, false, 0.7); showEImg(); };
+$('#erm').onclick = () => { editImg = null; showEImg(); };
+$('#ecancel').onclick = () => $('#pdlg').close();
+$('#esave').onclick = async () => {
+  try {
+    await api('/channels/' + cur.id + '/posts/' + editPost.id + '?updateMask.fieldPaths=text&updateMask.fieldPaths=img&updateMask.fieldPaths=e', { method: 'PATCH', body: JSON.stringify({ fields: { text: S($('#etxt').value.trim()), img: S(editImg || ''), e: { booleanValue: true } } }) });
+    $('#pdlg').close(); pollPosts(true);
+  } catch (e) { alert('হয়নি: ' + e.message); }
+};
+
+/* ---------- অ্যাডমিন লগইন ---------- */
+async function init() {
+  try { await refresh(); } catch (e) { fail(e); return; }
+  checkGate();
+}
+$('#gear').onclick = () => {
+  $('#abody').innerHTML = isAdmin
+    ? '<h3>অ্যাডমিন</h3><p class="mute">আপনি অ্যাডমিন হিসেবে লগইন আছেন।</p><div class="row"><button class="btn out" id="aclose">বন্ধ</button><button class="btn red" id="alogout">লগআউট</button></div>'
+    : '<h3>অ্যাডমিন লগইন</h3><input id="aem" type="email" placeholder="ইমেইল" autocomplete="username"><input id="apw" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password"><p id="aerr" style="color:#d64545;margin:0 0 8px"></p><div class="row"><button class="btn out" id="aclose">বাতিল</button><button class="btn" id="alogin">লগইন</button></div>';
+  $('#aclose').onclick = () => $('#adlg').close();
+  if ($('#alogout')) $('#alogout').onclick = () => { ls.set('auth', null); location.reload(); };
+  if ($('#alogin')) $('#alogin').onclick = async () => {
+    try {
+      const j = await http('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#aem').value.trim(), password: $('#apw').value, returnSecureToken: true }) });
+      setAuth(j.localId, j.idToken, j.refreshToken, j.expiresIn);
+      $('#adlg').close(); cur = null; clearInterval(postTimer); await loadUser(); await loadChannels(); render();
+    } catch (e) { $('#aerr').textContent = 'লগইন হয়নি: ' + e.message; }
+  };
+  $('#adlg').showModal();
+};
+
+init();
 </script>
-</body></html>
+</body>
+</html>
