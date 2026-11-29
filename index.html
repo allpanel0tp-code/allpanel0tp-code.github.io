@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P Notify</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#0d1230,#05070f);color:#e8ecff;font-family:system-ui,"Noto Sans Bengali",sans-serif}
+.w{width:min(92vw,400px);text-align:center;padding:24px 0}
+.bell{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;background:#0b0f1f;border:1px solid #1e2548;display:grid;place-items:center;font-size:36px}
+h1{font-size:24px;margin:0 0 8px}p{color:#8b94b8;font-size:14px;margin:0 0 22px}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(90deg,#5b7cff,#8aa0ff);color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+button:disabled{opacity:.5}button.off{background:#1e2548}
+#st{margin-top:14px;font-size:13px;min-height:20px;color:#8b94b8}.ok{color:#4ade80!important}.er{color:#f87171!important}
+</style></head><body>
+<div class="w">
+  <div class="bell">🔔</div>
+  <h1>P Notify</h1>
+  <p>নতুন আপডেট সবার আগে নোটিফিকেশনে পান</p>
+  <button id="btn" hidden>নোটিফিকেশন চালু করুন</button>
+  <div id="st"></div>
+</div>
+<script>
+// ====== শুধু এই দুটো বদলান ======
+const API_BASE   = "https://creator-notify.ydh.workers.dev";
+const WEBSITE_ID = "pub_এখানে_আপনার_পাবলিক_key";   // Public key (প্রকাশ করা নিরাপদ)
+// =================================
+
+const $ = id => document.getElementById(id);
+const btn = $("btn"), st = $("st");
+const say = (t, c = "") => { st.textContent = t; st.className = c; };
+const u8 = s => { const p = "=".repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob((s + p).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)); };
+
+async function getReg() {
+  const reg = await navigator.serviceWorker.register("service-worker.js");
+  await navigator.serviceWorker.ready;
+  return reg;
+}
+async function api(path, method, body) {
+  const r = await fetch(API_BASE + path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error?.message || "সার্ভার সমস্যা (" + r.status + ")");
+  return d;
+}
+async function subscribe() {
+  if (await Notification.requestPermission() !== "granted") throw new Error("নোটিফিকেশনের অনুমতি দেওয়া হয়নি");
+  const cfg = await (await fetch(`${API_BASE}/v1/subscriptions/config?website_id=${encodeURIComponent(WEBSITE_ID)}`)).json();
+  if (!cfg.success) throw new Error(cfg.error?.message || "কনফিগ পাওয়া যায়নি");
+  const reg = await getReg();
+  const sub = (await reg.pushManager.getSubscription()) ||
+    await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(cfg.vapid_public_key) });
+  const j = sub.toJSON();
+  await api("/v1/subscriptions", "POST", { website_id: WEBSITE_ID, subscription: { endpoint: j.endpoint, keys: j.keys, expiration_time: j.expirationTime } });
+}
+async function unsubscribe() {
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = reg && await reg.pushManager.getSubscription();
+  if (!sub) return;
+  try { await api("/v1/subscriptions", "DELETE", { website_id: WEBSITE_ID, endpoint: sub.endpoint }); } catch {}
+  await sub.unsubscribe();
+}
+async function refresh() {
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = reg && await reg.pushManager.getSubscription();
+  const on = !!sub && Notification.permission === "granted";
+  btn.textContent = on ? "নোটিফিকেশন বন্ধ করুন" : "নোটিফিকেশন চালু করুন";
+  btn.className = on ? "off" : "";
+  if (on) say("✓ আপনি সাবস্ক্রাইব করা আছেন", "ok");
+  return on;
+}
+(async () => {
+  if (!("serviceWorker" in navigator && "PushManager" in window && window.isSecureContext)) {
+    say("এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই (iPhone হলে আগে Add to Home Screen করুন)", "er"); return;
+  }
+  btn.hidden = false; await refresh();
+  btn.onclick = async () => {
+    btn.disabled = true; say("");
+    try {
+      if (await refresh()) { await unsubscribe(); say("নোটিফিকেশন বন্ধ করা হয়েছে"); }
+      else { await subscribe(); say("✓ সাবস্ক্রাইব সম্পন্ন!", "ok"); }
+      await refresh();
+    } catch (e) { say(e.message, "er"); }
+    btn.disabled = false;
+  };
+})();
+</script></body></html>
