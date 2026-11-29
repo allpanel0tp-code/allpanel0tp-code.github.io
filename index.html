@@ -12,6 +12,8 @@
     try {
       await OneSignal.init({
         appId: "6c6d1ee6-7eb3-4913-8110-1cba3f27d459",
+        serviceWorkerPath: "OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "/test3/" },
       });
       window.osReady = true;
     } catch (e) { window.osError = (e && e.message) ? e.message : String(e); }
