@@ -3,9 +3,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>P Notify</title>
 
-<!-- start webpushr code -->
-<script>(function(w,d, s, id) {if(typeof(w.webpushr)!=='undefined') return;w.webpushr=w.webpushr||function(){(w.webpushr.q=w.webpushr.q||[]).push(arguments)};var js, fjs = d.getElementsByTagName(s)[0];js = d.createElement(s); js.id = id;js.async=1;js.src = "https://cdn.webpushr.com/app.min.js";fjs.parentNode.appendChild(js);}(window,document, 'script', 'webpushr-jssdk'));webpushr('setup',{'key':'BAC8gddUsHVsLt-oQZTKyy8IF8BGuRLOKEgl8vEdF8lXjiI_8nNFC_twgbuCS8mwCFWMXnjfJZmx7BsBUTw7Xx8' });</script>
-<!-- end webpushr code -->
+<!-- OneSignal -->
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "6c6d1ee6-7eb3-4913-8110-1cba3f27d459",
+    });
+  });
+</script>
 
 <style>
 *{box-sizing:border-box}
@@ -13,10 +20,25 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial
 .w{width:min(92vw,400px);text-align:center;padding:24px 0}
 .bell{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;background:#0b0f1f;border:1px solid #1e2548;display:grid;place-items:center;font-size:36px}
 h1{font-size:24px;margin:0 0 8px}p{color:#8b94b8;font-size:14px;margin:0 0 18px;line-height:1.6}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(90deg,#5b7cff,#8aa0ff);color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+#st{margin-top:14px;font-size:13px;color:#8b94b8;min-height:20px}
 </style></head><body>
 <div class="w">
   <div class="bell">🔔</div>
   <h1>P Notify</h1>
-  <p>নতুন আপডেট সবার আগে নোটিফিকেশনে পান।<br>অনুমতি চাওয়া হলে <b>Allow</b> চাপুন।</p>
+  <p>নতুন আপডেট সবার আগে নোটিফিকেশনে পান।</p>
+  <button id="btn">নোটিফিকেশন চালু করুন</button>
+  <div id="st"></div>
 </div>
+<script>
+  document.getElementById("btn").onclick = () => {
+    OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        await OneSignal.Notifications.requestPermission();
+        document.getElementById("st").textContent =
+          OneSignal.Notifications.permission ? "✓ নোটিফিকেশন চালু হয়েছে" : "অনুমতি দেওয়া হয়নি";
+      } catch (e) { document.getElementById("st").textContent = "সমস্যা হয়েছে, আবার চেষ্টা করুন"; }
+    });
+  };
+</script>
 </body></html>
