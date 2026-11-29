@@ -7,10 +7,14 @@
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.osReady = false; window.osError = "";
   OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "6c6d1ee6-7eb3-4913-8110-1cba3f27d459",
-    });
+    try {
+      await OneSignal.init({
+        appId: "6c6d1ee6-7eb3-4913-8110-1cba3f27d459",
+      });
+      window.osReady = true;
+    } catch (e) { window.osError = (e && e.message) ? e.message : String(e); }
   });
 </script>
 
@@ -31,13 +35,18 @@ button{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gra
   <div id="st"></div>
 </div>
 <script>
+  const st = document.getElementById("st");
   document.getElementById("btn").onclick = () => {
+    st.textContent = "অপেক্ষা করুন…";
+    if (!("Notification" in window)) { st.textContent = "এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই"; return; }
+    if (Notification.permission === "denied") { st.textContent = "নোটিফিকেশন ব্লক করা আছে। ঠিকানার বারের বাম পাশের আইকন থেকে Notifications Allow করুন।"; return; }
+    if (window.osError) { st.textContent = "OneSignal সমস্যা: " + window.osError; return; }
+    if (!window.osReady) { st.textContent = "OneSignal লোড হয়নি। অ্যাড-ব্লকার বন্ধ করে পেজ রিফ্রেশ করুন, তারপর আবার চাপুন।"; return; }
     OneSignalDeferred.push(async function(OneSignal) {
       try {
         await OneSignal.Notifications.requestPermission();
-        document.getElementById("st").textContent =
-          OneSignal.Notifications.permission ? "✓ নোটিফিকেশন চালু হয়েছে" : "অনুমতি দেওয়া হয়নি";
-      } catch (e) { document.getElementById("st").textContent = "সমস্যা হয়েছে, আবার চেষ্টা করুন"; }
+        st.textContent = OneSignal.Notifications.permission ? "✓ নোটিফিকেশন চালু হয়েছে" : "অনুমতি দেওয়া হয়নি";
+      } catch (e) { st.textContent = "সমস্যা: " + (e.message || e); }
     });
   };
 </script>
