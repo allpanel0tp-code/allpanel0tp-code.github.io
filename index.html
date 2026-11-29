@@ -6,14 +6,16 @@
 <!-- OneSignal -->
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  // সাইট যে ফোল্ডারে আছে (যেমন /test3/) সেটা নিজে থেকেই ধরে নেয়
+  var BASE = location.pathname.replace(/[^\/]*$/, "");   // "/test3/" বা "/"
   window.osReady = false; window.osError = "";
-  OneSignalDeferred.push(async function(OneSignal) {
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function (OneSignal) {
     try {
       await OneSignal.init({
         appId: "6c6d1ee6-7eb3-4913-8110-1cba3f27d459",
-        serviceWorkerPath: "OneSignalSDKWorker.js",
-        serviceWorkerParam: { scope: "/test3/" },
+        serviceWorkerPath: BASE.slice(1) + "OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: BASE },
       });
       window.osReady = true;
     } catch (e) { window.osError = (e && e.message) ? e.message : String(e); }
@@ -27,7 +29,8 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial
 .bell{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;background:#0b0f1f;border:1px solid #1e2548;display:grid;place-items:center;font-size:36px}
 h1{font-size:24px;margin:0 0 8px}p{color:#8b94b8;font-size:14px;margin:0 0 18px;line-height:1.6}
 button{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(90deg,#5b7cff,#8aa0ff);color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
-#st{margin-top:14px;font-size:13px;color:#8b94b8;min-height:20px}
+#st{margin-top:14px;font-size:13px;color:#8b94b8;min-height:20px;line-height:1.6}
+.ok{color:#4ade80!important}.er{color:#f87171!important}
 </style></head><body>
 <div class="w">
   <div class="bell">🔔</div>
@@ -37,18 +40,21 @@ button{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gra
   <div id="st"></div>
 </div>
 <script>
-  const st = document.getElementById("st");
-  document.getElementById("btn").onclick = () => {
-    st.textContent = "অপেক্ষা করুন…";
-    if (!("Notification" in window)) { st.textContent = "এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই"; return; }
-    if (Notification.permission === "denied") { st.textContent = "নোটিফিকেশন ব্লক করা আছে। ঠিকানার বারের বাম পাশের আইকন থেকে Notifications Allow করুন।"; return; }
-    if (window.osError) { st.textContent = "OneSignal সমস্যা: " + window.osError; return; }
-    if (!window.osReady) { st.textContent = "OneSignal লোড হয়নি। অ্যাড-ব্লকার বন্ধ করে পেজ রিফ্রেশ করুন, তারপর আবার চাপুন।"; return; }
-    OneSignalDeferred.push(async function(OneSignal) {
+  var st = document.getElementById("st");
+  function say(t, c) { st.textContent = t; st.className = c || ""; }
+
+  document.getElementById("btn").onclick = function () {
+    say("অপেক্ষা করুন…");
+    if (!("Notification" in window)) { say("এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই (iPhone হলে আগে Add to Home Screen করুন)", "er"); return; }
+    if (Notification.permission === "denied") { say("নোটিফিকেশন ব্লক করা আছে। ঠিকানার বারের বাম পাশের আইকন থেকে Notifications Allow করে পেজ রিফ্রেশ করুন।", "er"); return; }
+    if (window.osError) { say("OneSignal সমস্যা: " + window.osError, "er"); return; }
+    if (!window.osReady) { say("OneSignal লোড হচ্ছে… ২ সেকেন্ড পর আবার চাপুন। না হলে অ্যাড-ব্লকার বন্ধ করে রিফ্রেশ করুন।", "er"); return; }
+    OneSignalDeferred.push(async function (OneSignal) {
       try {
         await OneSignal.Notifications.requestPermission();
-        st.textContent = OneSignal.Notifications.permission ? "✓ নোটিফিকেশন চালু হয়েছে" : "অনুমতি দেওয়া হয়নি";
-      } catch (e) { st.textContent = "সমস্যা: " + (e.message || e); }
+        if (OneSignal.Notifications.permission) say("✓ নোটিফিকেশন চালু হয়েছে", "ok");
+        else say("অনুমতি দেওয়া হয়নি", "er");
+      } catch (e) { say("সমস্যা: " + (e.message || e), "er"); }
     });
   };
 </script>
