@@ -324,8 +324,10 @@ setInterval(syncTags, 3000);
 async function pushServer(c, msg) {
   try {
     if (!token || Date.now() > exp) await refresh();
-    await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token, channelId: c.id, title: c.name, body: msg, url: location.href.split('#')[0].split('?')[0] }) });
-  } catch (e) {}
+    const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token, channelId: c.id, title: c.name, body: msg, url: location.href.split('#')[0].split('?')[0] }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.errors || j.error) alert('নোটিফিকেশন যায়নি (' + r.status + '): ' + JSON.stringify(j.errors || j.error || j).slice(0, 250));
+  } catch (e) { alert('Worker-এ পৌঁছানো যায়নি: ' + e.message); }
 }
 
 /* ---------- ছবি ---------- */
