@@ -1,0 +1,33 @@
+name: Send Notification
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "শিরোনাম"
+        required: true
+        default: "P Notify"
+      message:
+        description: "বার্তা"
+        required: true
+      url:
+        description: "লিংক (ঐচ্ছিক)"
+        required: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send to all subscribers
+        env:
+          CREATOR_NOTIFY_KEY: ${{ secrets.CREATOR_NOTIFY_KEY }}
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.message }}
+          LINK: ${{ inputs.url }}
+        run: |
+          payload=$(jq -n --arg t "$TITLE" --arg b "$BODY" --arg u "$LINK" \
+            '{title:$t, body:$b} + (if $u != "" then {url:$u} else {} end)')
+          curl -sS --fail-with-body -X POST "https://creator-notify.ydh.workers.dev/v1/notifications" \
+            -H "Authorization: Bearer $CREATOR_NOTIFY_KEY" \
+            -H "Content-Type: application/json" \
+            -d "$payload"
